@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         _AwesoMYP_
-// @version      1.12.6
+// @version      1.12.7
 // @description  Remover a barra principal, setar foco sempre na pesquisa e reordenar as opções de raridade e idioma. Colapsar itens do carrinho com soma reativa de quantidades e total. Detectar itens contidos. Navegação entre carrinhos. Painel de opções configuráveis, incluindo ordenação por nome ou valor. Throttle global de requisições com tratamento de 429.
 // @author       JackFowl
 // @match        *://mypcards.com
@@ -730,29 +730,7 @@
 			}
 		}
 	}
-
-    // ── Cadastro: ajustar layout e opções mais utilizadas ────────────────────────────────────────────
-	function keepUsedSearchTopics() {
-		const select = document.getElementById("search-marca-selector");
-		if (!select) return;
-
-		const allOptions = Array.from(select.options);
-		let available = Array.from(select.options).map(opt => opt.value);
-		available = SEARCH_MAIN_OPTIONS;
-
-		const priorityOptions = available
-			.map(val => allOptions.find(opt => opt.value === val))
-			.filter(Boolean);
-
-		const otherOptions = allOptions.filter(opt => !available.includes(opt.value));
-
-		select.innerHTML = "";
-
-		priorityOptions.forEach(opt => select.appendChild(opt));
-
-		select._hiddenOptions = otherOptions;
-	}
-
+	
     // ── Cadastro: ajustar layout e opções mais utilizadas ────────────────────────────────────────────
 	function leftUsedOptions(select, mostUsed, addShowOtherOptionsTo, position) {
 		if (!select || !mostUsed) return;
@@ -1935,7 +1913,8 @@
             leftUsedOptions(document.getElementById("estoque-ididioma"), LANGUAGE_MAIN_OPTIONS, document.querySelector(".field-estoque-ididioma label"), "beforeend");
             setFirstEdition();
         }
-        leftUsedOptions(document.getElementById("search-marca-selector"), SEARCH_MAIN_OPTIONS, document.getElementById("search-marca-selector"), "afterend");
+        const selectMarca = document.getElementById("search-marca-selector");
+        leftUsedOptions(selectMarca, SEARCH_MAIN_OPTIONS, selectMarca ? selectMarca.parentElement : null, "afterend");
 		setOnSale();
         sortCarrinhoItens();
         collapseCarrinhoItens();
