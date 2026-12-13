@@ -55,6 +55,13 @@
             default: true
         },
         {
+            key: "searchPrefill",
+            type: "text",
+            label: "Texto padrão na pesquisa",
+            description: "Preenche a caixa de pesquisa com este texto e deixa o cursor no final.",
+            default: ""
+        },
+        {
             key: "sortBy",
             type: "select",
             label: "Ordenar itens do carrinho por",
@@ -76,13 +83,34 @@
                 { value: "desc", label: "Decrescente" }
             ]
         },
-        {
-            key: "searchPrefill",
-            type: "text",
-            label: "Texto padrão na pesquisa",
-            description: "Preenche a caixa de pesquisa com este texto e deixa o cursor no final.",
-            default: ""
-        }
+		{
+    		key: "defaultFoilYgo",
+		    type: "select",
+		    label: "Raridade padrão (Yu-Gi-Oh!)",
+		    description: "Raridade selecionada ao cadastrar uma carta no estoque.",
+		    default: "",
+		    options: [
+		        { value: "", label: "Não alterar" },
+		        { value: "9", label: "Comum" },
+		        { value: "11", label: "Rara" },
+		        { value: "12", label: "Super Rara" },
+		        { value: "13", label: "Ultra Rara" }
+		    ]
+		},
+		{
+		    key: "defaultFoilPkm",
+		    type: "select",
+		    label: "Raridade padrão (Pokémon)",
+		    description: "Raridade selecionada ao cadastrar uma carta no estoque.",
+		    default: "",
+		    options: [
+		        { value: "", label: "Não alterar" },
+		        { value: "1", label: "Normal" },
+		        { value: "2", label: "Foil" },
+		        { value: "3", label: "Reverse Foil" },
+		        { value: "6", label: "Promo" }
+		    ]
+		}
     ];
 
     function getDefaultSettings() {
@@ -106,6 +134,21 @@
     }
 
     let settings = loadSettings();
+
+    let appliedPrefill = "";
+
+    function applySearchPrefill() {
+        const inputSearch = document.getElementById("produtoSearchQuery");
+        if (!inputSearch) return;
+        const prefill = settings.searchPrefill || "";
+        if (!inputSearch.value || inputSearch.value === appliedPrefill) {
+            inputSearch.value = prefill;
+            appliedPrefill = prefill;
+        }
+        inputSearch.focus();
+        const end = inputSearch.value.length;
+        inputSearch.setSelectionRange(end, end);
+    }
 
     function injectBackButton() {
         if (document.getElementById("amyp-back-btn")) return;
@@ -149,7 +192,10 @@
     }
 
     function openOptionsPanel() {
-        if (document.getElementById("amyp-options-overlay")) return;
+        const staleOverlay = document.getElementById("amyp-options-overlay");
+        if (staleOverlay) {
+            staleOverlay.remove();
+        }
 
         const overlay = document.createElement("div");
         overlay.id = "amyp-options-overlay";
@@ -239,6 +285,11 @@
     function closeOptionsPanel() {
         const overlay = document.getElementById("amyp-options-overlay");
         if (overlay) overlay.remove();
+        try {
+            applySearchPrefill();
+        } catch (e) {
+            console.error("[AwesoMYP] Falha ao aplicar o texto padrão:", e);
+        }
     }
 
     function injectAwesomeStyles() {
@@ -455,6 +506,8 @@
   .amyp-options-select {
     margin-top: 4px;
     padding: 4px 24px 4px 8px;
+    width: 160px;
+    flex-shrink: 0;
     border-radius: 4px;
     border: 1px solid #ccc;
     font-size: 13px;
@@ -479,6 +532,7 @@
   .amyp-options-row-text {
     display: flex;
     flex-direction: column;
+    flex: 1;
   }
   .amyp-options-row-label {
     font-size: 14px;
@@ -627,7 +681,7 @@
         injectBackButton();
         moveButtonsToImage();
         createObservers();
-        injectCoracaoCacheInvalidation();        
+        injectCoracaoCacheInvalidation();
         if (hasCart()){
             const firstCart = document.querySelectorAll(".carrinho-da-loja")[0];
             if (firstCart){
@@ -678,12 +732,7 @@
 	function setFocus() {
 		const inputSearch = document.getElementById("produtoSearchQuery");
 		if (!inputSearch) return;
-        if (settings.searchPrefill && !inputSearch.value) {
-            inputSearch.value = settings.searchPrefill;
-        }
-        inputSearch.focus();
-        const end = inputSearch.value.length;
-        inputSearch.setSelectionRange(end, end);
+        applySearchPrefill();
     	inputSearch.addEventListener("input", function () {
     	    if (!settings.autoCompleteCode) return;
         	switch (tcg) {
@@ -730,7 +779,7 @@
 			}
 		}
 	}
-	
+
     // ── Cadastro: ajustar layout e opções mais utilizadas ────────────────────────────────────────────
 	function leftUsedOptions(select, mostUsed, addShowOtherOptionsTo, position) {
 		if (!select || !mostUsed) return;
@@ -805,6 +854,17 @@
 			select.selectedIndex = 1;
 		}
 	}
+
+    function setDefaultFoil(){
+        if (action !== Actions.CREATE) return;
+        const value = tcg === CardGame.YGO ? settings.defaultFoilYgo : settings.defaultFoilPkm;
+        if (!value) return;
+        const select = document.getElementById("estoque-idfoil");
+        if (!select) return;
+        if (!Array.from(select.options).some(opt => opt.value === value)) return;
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
 
 	function setOnSale(){
 		if (isEstoque()){
@@ -1289,7 +1349,7 @@
         }
     `;
         document.head.appendChild(style);
-    }    
+    }
 
     // ── Rede: gate global de requisições + tratamento de 429 ────────────
     let lastRequestAt = 0;
@@ -1912,6 +1972,7 @@
             leftUsedOptions(document.getElementById("estoque-idfoil"), mostUsedRarityVersion, document.querySelector(".field-estoque-idfoil label"), "beforeend");
             leftUsedOptions(document.getElementById("estoque-ididioma"), LANGUAGE_MAIN_OPTIONS, document.querySelector(".field-estoque-ididioma label"), "beforeend");
             setFirstEdition();
+            setDefaultFoil();
         }
         const selectMarca = document.getElementById("search-marca-selector");
         leftUsedOptions(selectMarca, SEARCH_MAIN_OPTIONS, selectMarca ? selectMarca.parentElement : null, "afterend");
