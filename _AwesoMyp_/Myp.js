@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         _AwesoMYP_
-// @version      1.12.8
+// @version      1.12.9
 // @description  Remover a barra principal, setar foco sempre na pesquisa e reordenar as opções de raridade e idioma. Colapsar itens do carrinho com soma reativa de quantidades e total. Detectar itens contidos. Navegação entre carrinhos. Painel de opções configuráveis, incluindo ordenação por nome ou valor. Throttle global de requisições com tratamento de 429.
 // @author       JackFowl
 // @match        *://mypcards.com
@@ -18,7 +18,7 @@
 	const IDs_TO_REMOVE_USER = "#titulo-cards";
 	const CLS_TO_REMOVE_USER = ".usuario-titulo-com-estrelas";
 	const SEARCH_MAIN_OPTIONS = ["todos", "yugioh", "outros", "pokemon"];
-    const YGO_FOIL_MAIN_OPTIONS = ["9", "11", "12", "13"]; // Comum, Rara, Super Rara, Ultra Rara
+    const YGO_FOIL_MAIN_OPTIONS = ["9", "11", "12", "13", "14"]; // Comum, Rara, Super Rara, Ultra Rara, Rara Secreta
 	const PKM_FOIL_MAIN_OPTIONS = ["1", "2", "3", "6"]; // Normal, Foil, Reverse Foil, Promo
 	const LANGUAGE_MAIN_OPTIONS = ["1", "2"]; //Português, Inglês
 	let tcg=CardGame.NONE;
