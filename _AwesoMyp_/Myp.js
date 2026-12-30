@@ -211,13 +211,7 @@
         header.className = "amyp-options-panel-header";
         const title = document.createElement("span");
         title.textContent = "Opções do AwesoMYP";
-        const closeBtn = document.createElement("button");
-        closeBtn.type = "button";
-        closeBtn.className = "amyp-options-panel-close";
-        closeBtn.innerHTML = `<i class="fas fa-times"></i>`;
-        closeBtn.onclick = closeOptionsPanel;
         header.appendChild(title);
-        header.appendChild(closeBtn);
 
         const body = document.createElement("div");
         body.className = "amyp-options-panel-body";
@@ -276,8 +270,21 @@
             body.appendChild(row);
         });
 
+        const footer = document.createElement("div");
+        footer.className = "amyp-options-panel-footer";
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "amyp-options-save";
+        saveBtn.textContent = "Gravar";
+        saveBtn.onclick = () => {
+            saveSettings(settings);
+            closeOptionsPanel();
+        };
+        footer.appendChild(saveBtn);		
+
         panel.appendChild(header);
         panel.appendChild(body);
+		panel.appendChild(footer);
         overlay.appendChild(panel);
         document.body.appendChild(overlay);
     }
@@ -481,12 +488,25 @@
     border-bottom: 1px solid #eee;
     font-weight: 600;
   }
-  .amyp-options-panel-close {
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    color: #888;
+  .amyp-options-panel-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 16px;
+    border-top: 1px solid #eee;
+  }
+  .amyp-options-save {
+    min-width: 120px;
+    padding: 6px 16px;
+    border: 1px solid #00949d;
+    border-radius: 4px;
+    background: #00949d;
+    color: #fff;
     font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .amyp-options-save:hover {
+    background: #007a82;
   }
   .amyp-options-panel-body {
     padding: 12px 16px;
