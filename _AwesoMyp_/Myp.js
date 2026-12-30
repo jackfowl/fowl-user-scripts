@@ -543,6 +543,37 @@
     font-size: 12px;
     color: #888;
   }
+    .amyp-stepper {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .amyp-stepper input {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .amyp-stepper input::-webkit-inner-spin-button,
+  .amyp-stepper input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .amyp-stepper-btn {
+    width: 48px;
+    flex-shrink: 0;
+    border: 1px solid #00949d;
+    border-radius: 4px;
+    background: #f5f5f5;
+    color: #00949d;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .amyp-stepper-btn:hover {
+    background: #e8e8e8;
+  }
 `;
         document.head.appendChild(style);
     }
@@ -866,6 +897,38 @@
         select.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
+	function setQuantityStepper(){
+	    if (!isEstoque()) return;
+	    const input = document.getElementById("estoque-quantidadeestoque");
+	    if (!input || input.dataset.amypStepper) return;
+	    input.dataset.amypStepper = "1";
+	    input.type = "number";
+	    input.min = "0";
+	    input.step = "1";
+	    input.inputMode = "numeric";
+	
+	    const wrap = document.createElement("div");
+	    wrap.className = "amyp-stepper";
+	    input.parentElement.insertBefore(wrap, input);
+	
+	    const makeButton = (text, title, direction) => {
+	        const btn = document.createElement("button");
+	        btn.type = "button";
+	        btn.className = "amyp-stepper-btn";
+	        btn.textContent = text;
+	        btn.title = title;
+	        btn.onclick = () => {
+	            if (direction > 0) input.stepUp(); else input.stepDown();
+	            input.dispatchEvent(new Event("input", { bubbles: true }));
+	            input.dispatchEvent(new Event("change", { bubbles: true }));
+	        };
+	        return btn;
+	    };
+	
+	    wrap.appendChild(makeButton("−", "Diminuir", -1));
+	    wrap.appendChild(input);
+	    wrap.appendChild(makeButton("+", "Aumentar", 1));
+	}
 	function setOnSale(){
 		if (isEstoque()){
 			const radio = document.getElementById("status-v");
@@ -1976,6 +2039,7 @@
         }
         const selectMarca = document.getElementById("search-marca-selector");
         leftUsedOptions(selectMarca, SEARCH_MAIN_OPTIONS, selectMarca ? selectMarca.parentElement : null, "afterend");
+		setQuantityStepper();
 		setOnSale();
         sortCarrinhoItens();
         collapseCarrinhoItens();
