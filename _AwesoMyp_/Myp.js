@@ -185,6 +185,7 @@
         btn.innerHTML = `<i class="fas fa-cog"></i>`;
         btn.onclick = (e) => {
             e.preventDefault();
+			let optionsKeyHandler = null;
             openOptionsPanel();
         };
 
@@ -280,6 +281,14 @@
             saveSettings(settings);
             closeOptionsPanel();
         };
+		optionsKeyHandler = (e) => {
+            if (e.key !== "Enter") return;
+            if (e.target.tagName === "SELECT") return;
+            if (e.target.tagName === "BUTTON" && e.target !== saveBtn) return;
+            e.preventDefault();
+            saveBtn.click();
+        };
+        document.addEventListener("keydown", optionsKeyHandler);
         footer.appendChild(saveBtn);		
 
         panel.appendChild(header);
@@ -290,7 +299,11 @@
     }
 
     function closeOptionsPanel() {
-        const overlay = document.getElementById("amyp-options-overlay");
+        if (optionsKeyHandler) {
+            document.removeEventListener("keydown", optionsKeyHandler);
+            optionsKeyHandler = null;
+        }
+		const overlay = document.getElementById("amyp-options-overlay");
         if (overlay) overlay.remove();
         try {
             applySearchPrefill();
@@ -483,14 +496,15 @@
   .amyp-options-panel-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     padding: 12px 16px;
     border-bottom: 1px solid #eee;
     font-weight: 600;
+    text-align: center;
   }
   .amyp-options-panel-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
     padding: 12px 16px;
     border-top: 1px solid #eee;
   }
